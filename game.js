@@ -103,7 +103,7 @@ let gameOver = false;
 let gameStarted = false;
 let lastTime = 0;
 let spawnTimer = 0;
-let spawnInterval = 800;
+let spawnInterval = isMobile ? 1200 : 800; // Lebih lambat di mobile
 let enemies = [];
 let bullets = [];
 let particles = [];
@@ -309,7 +309,7 @@ charCards.forEach(card => {
 });
 
 startGameBtn.addEventListener('click', () => {
-  playClick();  // TAMBAHKAN INI
+  playClick();
   currentChar = characters[selectedChar];
   charNameEl.textContent = currentChar.name;
   charPowerEl.textContent = currentChar.power;
@@ -319,6 +319,15 @@ startGameBtn.addEventListener('click', () => {
   running = true;
   resetGame();
   
+  // 👇 PRELOAD AUDIO DULU (sebelum game loop)
+  [loseAudio, gameoverAudio, laserAudio].forEach(audio => {
+    if (audio) {
+      audio.volume = 0;
+      audio.play().then(() => audio.pause()).catch(e => {});
+      audio.volume = audio === laserAudio ? 0.4 : 0.5;
+    }
+  });
+  
   // Start BGM (Ubah menjadi pause)
   if (bgm) {
     bgm.currentTime = 0;
@@ -327,6 +336,7 @@ startGameBtn.addEventListener('click', () => {
     bgmToggle.textContent = '▶ Play';
   }
   
+  // 👇 LOOP TERAKHIR (setelah semua setup)
   lastTime = performance.now();
   loop(lastTime);
 });
@@ -437,7 +447,7 @@ function resetGame(){
   powerups = [];
   powerCooldown = 0;
   specialActive = false;
-  spawnInterval = 800;
+  spawnInterval = isMobile ? 1200 : 800;
   player.x = W/2;
   player.y = H - 120;
   scoreEl.textContent = 'Score: 0';
@@ -482,19 +492,33 @@ addEventListener('keyup', e => {
 
 // Spawn Enemy
 function spawnEnemy(){
-  // Adjust size based on screen size
-  const baseSize = isMobile ? 50 : 70; // Lebih kecil di mobile
-  const randomAdd = isMobile ? 30 : 50;
-  const size = baseSize + Math.random() * randomAdd;
-  
   const type = Math.random() < 0.15 ? 'red-force' : 'meteor';
+  
+  // Ukuran berbeda untuk Red Force dan Meteor
+  let size;
+  if (type === 'red-force') {
+    // Red Force lebih besar
+    const baseSize = isMobile ? 80 : 120; // ← KHUSUS RED FORCE
+    const randomAdd = isMobile ? 40 : 60;
+    size = baseSize + Math.random() * randomAdd;
+  } else {
+    // Meteor ukuran normal
+    const baseSize = isMobile ? 50 : 70;
+    const randomAdd = isMobile ? 30 : 50;
+    size = baseSize + Math.random() * randomAdd;
+  }
+  
+  // Adjust speed based on device
+  const baseSpeed = isMobile ? 1.5 : 2;
+  const randomSpeed = isMobile ? 1.5 : 2;
+  
   enemies.push({
     x: Math.random()*(W - size),
     y: -size,
     w: size,
     h: size,
-    vy: 2 + Math.random()*2,
-    vx: (Math.random()-0.5)*1.5,
+    vy: baseSpeed + Math.random() * randomSpeed,
+    vx: (Math.random()-0.5) * (isMobile ? 1 : 1.5),
     hp: type === 'red-force' ? 3 : 1,
     maxHp: type === 'red-force' ? 3 : 1,
     type: type,
@@ -1224,12 +1248,15 @@ if (isMobile || true) { // Force enable untuk testing
   console.log('Mobile controls enabled! 📱🖱️');
 }
 
-  // Spawn
+// Spawn
   spawnTimer += dt;
   if (spawnTimer > spawnInterval) {
     spawnTimer = 0;
-    if (score > 0 && score % 100 === 0 && spawnInterval > 300) {
-      spawnInterval -= 50;
+    // Difficulty scaling lebih lambat di mobile
+    const scoreThreshold = isMobile ? 150 : 100;
+    const minInterval = isMobile ? 600 : 300;
+    if (score > 0 && score % scoreThreshold === 0 && spawnInterval > minInterval) {
+      spawnInterval -= isMobile ? 30 : 50;
     }
     spawnEnemy();
   }
