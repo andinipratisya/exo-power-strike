@@ -111,13 +111,43 @@ let powerups = [];
 let keys = { left:false, right:false, up:false, down:false, space:false, shift:false, m:false };
 
 // Audio Setup
-let bgm, laserAudio, loseAudio, powerAudio, gameoverAudio, clickAudio;
+let bgm, laserAudio, loseAudio, powerAudio, DFTFAudio, LSAudio, CMBAudio, LOTTOAudio, TMPAudio, gameoverAudio, clickAudio;
 let bgmPlaying = false;
 
 try {
   bgm = new Audio('assets/power.mp3');
   bgm.loop = true;
-  bgm.volume = 0.3;
+  bgm.volume = 0.7;
+} catch(e) { bgm = null; }
+
+try {
+  bgm = new Audio('assets/LS.mp3');
+  bgm.loop = true;
+  bgm.volume = 0.7;
+} catch(e) { bgm = null; }
+
+try {
+  bgm = new Audio('assets/DFTF.mp3');
+  bgm.loop = true;
+  bgm.volume = 0.7;
+} catch(e) { bgm = null; }
+
+try {
+  bgm = new Audio('assets/CMB.mp3');
+  bgm.loop = true;
+  bgm.volume = 0.7;
+} catch(e) { bgm = null; }
+
+try {
+  bgm = new Audio('assets/LOTTO.mp3');
+  bgm.loop = true;
+  bgm.volume = 0.7;
+} catch(e) { bgm = null; }
+
+try {
+  bgm = new Audio('assets/TMP.mp3');
+  bgm.loop = true;
+  bgm.volume = 0.7;
 } catch(e) { bgm = null; }
 
 try {
@@ -260,7 +290,7 @@ const characters = {
   }
 };
 
-let selectedChar = 'baekhyun';
+let selectedChar = 'chanyeol';
 let currentChar = characters[selectedChar];
 let powerCooldown = 0;
 let specialActive = false;
@@ -494,19 +524,21 @@ addEventListener('keyup', e => {
 function spawnEnemy(){
   const type = Math.random() < 0.15 ? 'red-force' : 'meteor';
   
-  // Ukuran berbeda untuk Red Force dan Meteor
   let size;
+
   if (type === 'red-force') {
     // Red Force lebih besar
-    const baseSize = isMobile ? 80 : 120; // ← KHUSUS RED FORCE
-    const randomAdd = isMobile ? 40 : 60;
+    const baseSize = isMobile ? 80 : 140;     // ↑ desktop: 100 → 120
+    const randomAdd = isMobile ? 40 : 70;     // ↑ desktop: 70 → 80
     size = baseSize + Math.random() * randomAdd;
+
   } else {
-    // Meteor ukuran normal
-    const baseSize = isMobile ? 50 : 70;
-    const randomAdd = isMobile ? 30 : 50;
+    // Meteor ukuran normal tapi desktop dibesarin dikit
+    const baseSize = isMobile ? 40 : 75;      // ↑ desktop: 50 → 65
+    const randomAdd = isMobile ? 30 : 60;     // ↑ desktop: 40 → 50
     size = baseSize + Math.random() * randomAdd;
   }
+
   
   // Adjust speed based on device
   const baseSpeed = isMobile ? 1.5 : 2;
@@ -1249,17 +1281,20 @@ if (isMobile || true) { // Force enable untuk testing
 }
 
 // Spawn
-  spawnTimer += dt;
-  if (spawnTimer > spawnInterval) {
-    spawnTimer = 0;
-    // Difficulty scaling lebih lambat di mobile
-    const scoreThreshold = isMobile ? 150 : 100;
-    const minInterval = isMobile ? 600 : 300;
-    if (score > 0 && score % scoreThreshold === 0 && spawnInterval > minInterval) {
-      spawnInterval -= isMobile ? 30 : 50;
-    }
-    spawnEnemy();
+spawnTimer += dt;
+if (spawnTimer > spawnInterval) {
+  spawnTimer = 0;
+
+  const scoreThreshold = isMobile ? 300 : 200; // scaling lebih jarang
+  const minInterval = isMobile ? 800 : 500;    // batas minimum lebih besar
+
+  if (score > 0 && score % scoreThreshold === 0 && spawnInterval > minInterval) {
+    spawnInterval -= isMobile ? 10 : 20;       // scaling lebih halus
   }
+
+  spawnEnemy();
+}
+
   // Spawn Powerup (Tambahkan setelah fungsi spawnEnemy)
 function spawnLifePowerup(){
   powerups.push({
