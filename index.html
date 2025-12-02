@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>EXO Power Strike</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="ui">
+    <div class="topbar">
+      <div class="left">
+        <div class="char-info">
+          <img id="char-avatar" src="assets/baekhyun.png" alt="Character" class="avatar" />
+          <div class="char-details">
+            <div id="char-name">BAEKHYUN</div>
+            <div id="char-power">Light Beam</div>
+          </div>
+        </div>
+         <button id="info-btn" class="info-button-topbar" title="Credits & Info">ⓘ</button>
+      </div>
+
+      <div class="center">
+        <div id="score">Score: 0</div>
+        <div id="combo" class="hidden">Combo x<span id="combo-num">0</span></div>
+        <div id="lives">❤️ ❤️ ❤️</div>
+      </div>
+
+      <div class="right">
+        <div class="music-container">
+          <label for="bgm-select">BGM:</label>
+          <select id="bgm-select">
+            <option value="assets/POWER.mp3">EXO - Power</option>
+            <option value="assets/DFTF.mp3">EXO - DFTF</option>
+            <option value="assets/LS.mp3">EXO - Love Shot</option>
+            <option value="assets/CMB.mp3">EXO - Call Me Baby</option>
+            <option value="assets/LOTTO.mp3">EXO - Lotto</option>
+            <option value="assets/TMP.mp3">EXO - Tempo</option>
+          </select>
+          <button id="bgm-toggle">▶</button>
+        </div>
+        <div class="power-container">
+          <div class="power-label">SPECIAL POWER</div>
+          <div id="power-bar-container">
+            <div id="power-bar"></div>
+          </div>
+          <div id="power-key">Press SHIFT</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Character Selection Overlay -->
+    <div id="char-select-overlay">
+      <div id="char-select-menu">
+        <h2>SELECT YOUR EXO MEMBER</h2>
+        <div class="char-grid">
+          <div class="char-card selected" data-char="baekhyun" data-power="light" data-color="#fff9e6">
+            <img src="assets/baekhyun.png" alt="Baekhyun" />
+            <h3>BAEKHYUN</h3>
+            <p class="power-name">✨ Light Beam</p>
+            <p class="power-desc">Super laser piercing</p>
+          </div>
+          <div class="char-card" data-char="chanyeol" data-power="fire" data-color="#ff6b35">
+            <img src="assets/chanyeol.png" alt="Chanyeol" />
+            <h3>CHANYEOL</h3>
+            <p class="power-name">🔥 Flame Burst</p>
+            <p class="power-desc">Area fire damage</p>
+          </div>
+          <div class="char-card" data-char="kai" data-power="teleport" data-color="#9d4edd">
+            <img src="assets/kai.png" alt="Kai" />
+            <h3>KAI</h3>
+            <p class="power-name">🌀 Teleport Dash</p>
+            <p class="power-desc">Invincible dash</p>
+          </div>
+          <div class="char-card" data-char="suho" data-power="water" data-color="#06d6a0">
+            <img src="assets/suho.png" alt="Suho" />
+            <h3>SUHO</h3>
+            <p class="power-name">💧 Water Shield</p>
+            <p class="power-desc">3s protection</p>
+          </div>
+          <div class="char-card" data-char="chen" data-power="lightning" data-color="#ffd60a">
+            <img src="assets/chen.png" alt="Chen" />
+            <h3>CHEN</h3>
+            <p class="power-name">⚡ Chain Lightning</p>
+            <p class="power-desc">Multi-target strike</p>
+          </div>
+          <div class="char-card" data-char="sehun" data-power="wind" data-color="#00d9ff">
+            <img src="assets/sehun.png" alt="Sehun" />
+            <h3>SEHUN</h3>
+            <p class="power-name">💨 Wind Tornado</p>
+            <p class="power-desc">Push enemies away</p>
+          </div>
+          <div class="char-card" data-char="xiumin" data-power="freeze" data-color="#b8e6ff">
+            <img src="assets/xiumin.png" alt="Xiumin" />
+            <h3>XIUMIN</h3>
+            <p class="power-name">❄️ Frost Freeze</p>
+            <p class="power-desc">Freeze all 2s</p>
+          </div>
+          <div class="char-card" data-char="kyungsoo" data-power="earth" data-color="#8b4513">
+            <img src="assets/kyungsoo.png" alt="Kyungsoo" />
+            <h3>D.O.</h3>
+            <p class="power-name">🌍 Earth Slam</p>
+            <p class="power-desc">Bottom area damage</p>
+          </div>
+          <div class="char-card" data-char="lay" data-power="heal" data-color="#90ee90">
+            <img src="assets/lay.png" alt="Lay" />
+            <h3>LAY</h3>
+            <p class="power-name">💚 Healing Wave</p>
+            <p class="power-desc">Restore 1 life</p>
+          </div>
+        </div>
+        <button id="start-game-btn">START GAME</button>
+      </div>
+    </div>
+
+    <!-- Game Over / Pause Overlay -->
+    <div id="overlay" class="hidden">
+     <div id="menu">
+  <h2 id="menu-title">Paused</h2>
+  <p id="menu-subtitle"></p>
+  
+  <!-- Music controls in pause menu -->
+  <div class="pause-music-controls" id="pause-music">
+    <label for="pause-bgm-select">🎵 Background Music:</label>
+    <select id="pause-bgm-select">
+        <option value="assets/POWER.mp3">EXO - Power</option>
+            <option value="assets/DFTF.mp3">EXO - DFTF</option>
+            <option value="assets/LS.mp3">EXO - Love Shot</option>
+            <option value="assets/CMB.mp3">EXO - Call Me Baby</option>
+            <option value="assets/LOTTO.mp3">EXO - Lotto</option>
+            <option value="assets/TMP.mp3">EXO - Tempo</option>
+    </select>
+    <button id="pause-bgm-toggle">▶ Play</button>
+  </div>
+  
+  <button id="resume">Resume</button>
+  <button id="restart">Restart</button>
+  <button id="change-char">Change Character</button>
+</div>
+    </div>
+  </div>
+
+  <canvas id="game"></canvas>
+
+  <!-- Desktop Controls Info -->
+  <div class="controls-info desktop-only">
+    <div><strong>Controls:</strong></div>
+    <div>← → or A D : Move</div>
+    <div>SPACE : Shoot</div>
+    <div>SHIFT : Special Power</div>
+    <div>P : Pause</div>
+  </div>
+
+  <!-- Mobile Touch Controls -->
+  <div class="mobile-controls">
+    <div class="joystick-container">
+      <div id="joystick-area">
+        <div id="joystick-base"></div>
+        <div id="joystick-stick"></div>
+      </div>
+    </div>
+    
+    <div class="action-buttons">
+      <button id="shoot-btn" class="action-btn shoot-btn">
+        <span>🔫</span>
+        <small>SHOOT</small>
+      </button>
+      <button id="power-btn" class="action-btn power-btn">
+        <span>⚡</span>
+        <small>POWER</small>
+      </button>
+      <button id="pause-btn" class="action-btn pause-btn">
+        <span>⏸</span>
+      </button>
+    </div>
+  </div>
+<!-- Info/Credits Button -->
+<button id="info-btn" class="info-button" title="Credits & Info">ⓘ</button>
+
+<!-- Credits Modal -->
+<div id="credits-overlay" class="hidden">
+  <div id="credits-modal">
+    <button id="close-credits" class="close-btn">✕</button>
+    <h2>🎮 CREDITS & INFO</h2>
+    
+<div class="credits-section">
+  <h3>🎨 VISUAL ASSETS</h3>
+  <p><strong>Character Artwork:</strong></p>
+  <ul class="credits-list">
+    <li>Chibi EXO Members (Fan Art) by: <strong>hale372711</strong><br>
+    <small>Source: <a href="https://www.pinterest.com/hale372711/" target="_blank">Pinterest</a><br>
+    Original EXO characters © SM Entertainment</small></li>
+  </ul>
+  
+  <p style="margin-top: 15px;"><strong>Game Sprites:</strong></p>
+  <ul class="credits-list">
+    <li><strong>Meteor Sprite</strong><br>
+    <small>Source: <a href="https://www.vecteezy.com" target="_blank">Vecteezy</a></small></li>
+    
+    <li><strong>Red Force Enemy Sprite</strong><br>
+    <small>Source: <a href="https://www.freepik.com" target="_blank">Freepik</a></small></li>
+  </ul>
+</div>
+
+<div class="credits-section">
+  <h3>🎵 BACKGROUND MUSIC</h3>
+  <p><strong>Original Music © SM Entertainment</strong></p>
+  <p>8-Bit/Chiptune covers by:</p>
+  <ul class="credits-list">
+    <li><strong>Call Me Baby (8-Bit Version)</strong><br>
+    <small>Cover by: thedrakeleeshow | Original © SM Entertainment<br>
+    <a href="https://youtu.be/PlvXUUEN_sw?si=6xlDNvSPrLNR-LQp" target="_blank">YouTube Link</a></small></li>
+    
+    <li><strong>Don't Fight the Feeling (8-Bit)</strong><br>
+    <small>Cover by: 8-Bit Arcade-Topic | Original © SM Entertainment<br>
+    <a href="https://youtu.be/dgEVqj5AXsM?si=hanr649ibGauoH-F" target="_blank">YouTube Link</a></small></li>
+    
+    <li><strong>Lotto (8 Bit Cover)</strong><br>
+    <small>Cover by: 8 Bit Universe | Original © SM Entertainment<br>
+    <a href="https://youtu.be/3NGLlH4QQqQ?si=vmdGFSjAR7D3la23" target="_blank">YouTube Link</a></small></li>
+    
+    <li><strong>Tempo (8 Bit Version)</strong><br>
+    <small>Cover by: elzish two | Original © SM Entertainment<br>
+    <a href="https://youtu.be/S4Kuxqqi9NA?si=E6JquLr_BUjlgDnz" target="_blank">YouTube Link</a></small></li>
+    
+    <li><strong>Love Shot (8-Bit Cover)</strong><br>
+    <small>Cover by: 정훈남JHN STUDIO | Original © SM Entertainment<br>
+    <a href="https://youtu.be/if_R0NTF2dI?si=SiTbvoG7lH3OyZ5h" target="_blank">YouTube Link</a></small></li>
+    
+    <li><strong>Power (8 Bits)</strong><br>
+    <small>Cover by: Darnu Pop | Original © SM Entertainment<br>
+    <a href="https://youtu.be/ULtPjur0tJE?si=3YLMnU3WCIkBSi2m" target="_blank">YouTube Link</a></small></li>
+  </ul>
+</div>
+
+<div class="credits-section">
+  <h3>🔊 SOUND EFFECTS</h3>
+  <ul class="credits-list">
+    <li><strong>Game Sound Effects</strong><br>
+    <small>Source: <a href="https://pixabay.com" target="_blank">Pixabay.com</a> (Royalty-free)</small></li>
+  </ul>
+</div>
+
+<div class="credits-section">
+  <h3>👩‍💻 GAME DEVELOPER</h3>
+  <p>Game Design & Programming: <strong>Andini Pratisya</strong></p>
+  <p>Fan-made tribute game for EXO and EXO-L community ❤️</p>
+</div>
+
+<div class="credits-section">
+  <h3>⚠️ DISCLAIMER</h3>
+  <p><small><strong>This is a non-commercial fan-made game created for entertainment purposes only.</strong></small></p>
+  
+  <p style="margin-top: 10px;"><small><strong>Asset Credits:</strong></small></p>
+  <ul style="text-align: left; margin-left: 20px; line-height: 1.8; font-size: 12px;">
+    <li><small>• Original EXO music & concepts © <strong>SM Entertainment</strong></small></li>
+    <li><small>• 8-Bit music covers © their respective YouTube creators</small></li>
+    <li><small>• Chibi character art © <strong>hale372711</strong> (Pinterest)</small></li>
+    <li><small>• Meteor sprite from <strong>Vecteezy</strong></small></li>
+    <li><small>• Red Force sprite from <strong>Freepik</strong></small></li>
+    <li><small>• Sound effects from <strong>Pixabay</strong> (royalty-free)</small></li>
+  </ul>
+  
+  <p style="margin-top: 15px;"><small><strong>Legal Notice:</strong></small></p>
+  <p style="font-size: 12px; line-height: 1.6;"><small>This game is <strong>FREE</strong> and not sold for profit. All trademarks, characters, and original content belong to their respective owners. No copyright infringement intended. This is a tribute project made by fans, for fans.</small></p>
+  
+  <p style="margin-top: 10px; font-size: 12px;"><small>If you are a copyright holder and wish to have content removed, please contact the developer.</small></p>
+</div>
+
+<div class="credits-footer">
+  <p>Made with ❤️ for EXO-L</p>
+  <p><small>EXO™ is a trademark of SM Entertainment</small></p>
+</div>
+  </div>
+</div>
+  <script src="game.js"></script>
+</body>
+</html>
